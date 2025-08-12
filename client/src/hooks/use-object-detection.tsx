@@ -1,0 +1,180 @@
+import { useState, useEffect, useRef } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Settings, InsertDetection } from "@shared/schema";
+import { apiRequest } from "@/lib/queryClient";
+import { loadModel, detectObjects } from "@/lib/object-detection";
+import { estimateDistance } from "@/lib/distance-estimation";
+import { useAudioAlerts } from "./use-audio-alerts";
+
+interface Detection {
+  class: string;
+  confidence: number;
+  bbox: [number, number, number, number];
+  distance?: number;
+}
+
+export function useObjectDetection(videoRef: React.RefObject<HTMLVideoElement>, settings?: Settings) {
+  const [detections, setDetections] = useState<Detection[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [modelLoaded, setModelLoaded] = useState(false);
+  const queryClient = useQueryClient();
+  const { playAlert } = useAudioAlerts();
+
+  const processingRef = useRef(false);
+  const lastDetectionRef = useRef(0);
+
+  const createDetectionMutation = useMutation({
+    mutationFn: async (detection: InsertDetection) => {
+      const res = await apiRequest("POST", "/api/detections", detection);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/detections"] });
+    },
+  });
+
+  // Load the AI model
+  useEffect(() => {
+    let isMounted = true;
+
+    const initModel = async () => {
+      try {
+        await loadModel();
+        if (isMounted) {
+          setModelLoaded(true);
+        }
+      } catch (error) {
+        console.error('Failed to load detection model:', error);
+      }
+    };
+
+    initModel();
+    return () => { isMounted = false; };
+  }, []);
+
+  // Process video frames for object detection
+  useEffect(() => {
+    if (!videoRef.current || !modelLoaded || !settings) {
+      return;
+    }
+
+    const video = videoRef.current;
+    let animationFrameId: number;
+
+    const processFrame = async () => {
+      if (processingRef.current || !video.videoWidth || !video.videoHeight) {
+        animationFrameId = requestAnimationFrame(processFrame);
+        return;
+      }
+
+      processingRef.current = true;
+      setIsProcessing(true);
+
+      try {
+        // Detect objects in the current frame
+        const predictions = await detectObjects(video);
+        
+        // Filter for vehicles that might be police cars
+        const vehicleDetections = predictions
+          .filter(prediction => 
+            ['car', 'truck', 'bus'].includes(prediction.class) && 
+            prediction.score >= settings.confidenceThreshold
+          )
+          .map(prediction => {
+            const [x, y, width, height] = prediction.bbox;
+            const distance = estimateDistance(width, height, video.videoWidth, video.videoHeight);
+            
+            return {
+              class: prediction.class,
+              confidence: prediction.score,
+              bbox: [
+                (x / video.videoWidth) * 100,
+                (y / video.videoHeight) * 100,
+                (width / video.videoWidth) * 100,
+                (height / video.videoHeight) * 100,
+              ] as [number, number, number, number],
+              distance,
+            };
+          });
+
+        setDetections(vehicleDetections);
+
+        // Check for high-confidence detections to trigger alerts and save
+        const policeDetections = vehicleDetections.filter(d => 
+          d.confidence > 0.8 // High confidence threshold for police vehicle classification
+        );
+
+        if (policeDetections.length > 0) {
+          const now = Date.now();
+          const timeSinceLastDetection = now - lastDetectionRef.current;
+          
+          // Only process if it's been at least 5 seconds since last detection
+          if (timeSinceLastDetection > 5000) {
+            lastDetectionRef.current = now;
+
+            // Play audio alert if enabled
+            if (settings.audioEnabled) {
+              playAlert();
+            }
+
+            // Save detection to backend
+            const highestConfidenceDetection = policeDetections.reduce((max, current) => 
+              current.confidence > max.confidence ? current : max
+            );
+
+            // Create canvas to capture frame
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            
+            if (ctx) {
+              ctx.drawImage(video, 0, 0);
+              const imageData = canvas.toDataURL('image/jpeg', 0.8);
+
+              const detectionData: InsertDetection = {
+                confidence: highestConfidenceDetection.confidence,
+                distance: highestConfidenceDetection.distance || null,
+                boundingBox: JSON.stringify(highestConfidenceDetection.bbox),
+                imageData: imageData,
+              };
+
+              createDetectionMutation.mutate(detectionData);
+            }
+          }
+        }
+      } catch (error) {
+        console.error('Detection processing error:', error);
+      } finally {
+        processingRef.current = false;
+        setIsProcessing(false);
+      }
+
+      // Continue processing at ~10 FPS to balance performance and detection accuracy
+      setTimeout(() => {
+        animationFrameId = requestAnimationFrame(processFrame);
+      }, 100);
+    };
+
+    // Start processing when video is playing
+    const handleVideoPlay = () => {
+      animationFrameId = requestAnimationFrame(processFrame);
+    };
+
+    video.addEventListener('play', handleVideoPlay);
+
+    return () => {
+      video.removeEventListener('play', handleVideoPlay);
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+      processingRef.current = false;
+    };
+  }, [videoRef, modelLoaded, settings, createDetectionMutation, playAlert]);
+
+  return {
+    detections,
+    isProcessing,
+    modelLoaded,
+  };
+}
