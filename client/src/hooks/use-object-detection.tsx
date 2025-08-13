@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Settings, InsertDetection } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import { loadModel, detectObjects } from "@/lib/object-detection";
+import { loadModel, detectObjects, classifyPoliceVehicle, analyzeVehicleColors } from "@/lib/object-detection";
 import { estimateDistance } from "@/lib/distance-estimation";
 import { useAudioAlerts } from "./use-audio-alerts";
 
@@ -11,6 +11,8 @@ interface Detection {
   confidence: number;
   bbox: [number, number, number, number];
   distance?: number;
+  vehicleType?: string;
+  isNZPolice?: boolean;
 }
 
 export function useObjectDetection(videoRef: React.RefObject<HTMLVideoElement>, settings?: Settings) {
@@ -74,35 +76,48 @@ export function useObjectDetection(videoRef: React.RefObject<HTMLVideoElement>, 
         // Detect objects in the current frame
         const predictions = await detectObjects(video);
         
-        // Filter for vehicles that might be police cars
-        const vehicleDetections = predictions
-          .filter(prediction => 
-            ['car', 'truck', 'bus'].includes(prediction.class) && 
-            prediction.score >= settings.confidenceThreshold
-          )
-          .map(prediction => {
-            const [x, y, width, height] = prediction.bbox;
-            const distance = estimateDistance(width, height, video.videoWidth, video.videoHeight);
-            
-            return {
-              class: prediction.class,
-              confidence: prediction.score,
-              bbox: [
-                (x / video.videoWidth) * 100,
-                (y / video.videoHeight) * 100,
-                (width / video.videoWidth) * 100,
-                (height / video.videoHeight) * 100,
-              ] as [number, number, number, number],
-              distance,
-            };
-          });
+        // Filter and analyze vehicles for NZ police characteristics
+        const vehicleDetections = await Promise.all(
+          predictions
+            .filter(prediction => 
+              ['car', 'truck', 'bus'].includes(prediction.class) && 
+              prediction.score >= (settings?.confidenceThreshold || 0.7) * 0.7 // Lower threshold for initial detection
+            )
+            .map(async (prediction) => {
+              const [x, y, width, height] = prediction.bbox;
+              const distance = estimateDistance(width, height, video.videoWidth, video.videoHeight, prediction.class);
+              
+              // Enhanced NZ police vehicle classification
+              const policeConfidence = classifyPoliceVehicle(prediction, video);
+              
+              // Analyze colors for NZ police patterns
+              const colorAnalysis = await analyzeVehicleColors(video, prediction.bbox);
+              
+              // Determine if this is likely a NZ police vehicle
+              const isNZPolice = (policeConfidence > (settings?.confidenceThreshold || 0.7) && colorAnalysis.hasPoliceColors) ||
+                                (policeConfidence > 0.85) || // Very high confidence
+                                (colorAnalysis.hasLightBar && policeConfidence > 0.6);
+              
+              return {
+                class: prediction.class,
+                confidence: policeConfidence,
+                bbox: [
+                  (x / video.videoWidth) * 100,
+                  (y / video.videoHeight) * 100,
+                  (width / video.videoWidth) * 100,
+                  (height / video.videoHeight) * 100,
+                ] as [number, number, number, number],
+                distance,
+                vehicleType: colorAnalysis.vehicleType || (policeConfidence > 0.7 ? 'Police Vehicle' : prediction.class),
+                isNZPolice,
+              };
+            })
+        );
 
         setDetections(vehicleDetections);
 
-        // Check for high-confidence detections to trigger alerts and save
-        const policeDetections = vehicleDetections.filter(d => 
-          d.confidence > 0.8 // High confidence threshold for police vehicle classification
-        );
+        // Check for NZ police vehicle detections to trigger alerts and save
+        const policeDetections = vehicleDetections.filter(d => d.isNZPolice);
 
         if (policeDetections.length > 0) {
           const now = Date.now();

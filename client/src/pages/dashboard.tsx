@@ -32,8 +32,8 @@ export default function Dashboard() {
               <Shield className="text-white" size={20} />
             </div>
             <div>
-              <h1 className="text-lg font-semibold">Police Detection System</h1>
-              <p className="text-sm text-gray-400">Law Enforcement Awareness Tool</p>
+              <h1 className="text-lg font-semibold">NZ Police Detection System</h1>
+              <p className="text-sm text-gray-400">Tuned for Skoda & Holden Police Vehicles</p>
             </div>
           </div>
           <div className="flex items-center space-x-4">

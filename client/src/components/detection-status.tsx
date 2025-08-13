@@ -51,7 +51,7 @@ export default function DetectionStatus({ settings }: DetectionStatusProps) {
               <AlertTriangle className="text-white" size={32} />
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-semibold text-white">Police Vehicle Detected</h3>
+              <h3 className="text-lg font-semibold text-white">NZ Police Vehicle Detected</h3>
               <p className="text-red-100 text-sm" data-testid="text-detection-distance">
                 {latestDetection.distance ? `Estimated Distance: ${Math.round(latestDetection.distance)}m` : 'Distance: Calculating...'}
               </p>
