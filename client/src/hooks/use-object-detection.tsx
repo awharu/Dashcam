@@ -93,10 +93,13 @@ export function useObjectDetection(videoRef: React.RefObject<HTMLVideoElement>, 
               // Analyze colors for NZ police patterns
               const colorAnalysis = await analyzeVehicleColors(video, prediction.bbox);
               
-              // Determine if this is likely a NZ police vehicle
+              // Determine if this is likely a NZ police vehicle or speed camera van
               const isNZPolice = (policeConfidence > (settings?.confidenceThreshold || 0.7) && colorAnalysis.hasPoliceColors) ||
                                 (policeConfidence > 0.85) || // Very high confidence
                                 (colorAnalysis.hasLightBar && policeConfidence > 0.6);
+              
+              const isSpeedCamera = colorAnalysis.isSpeedCamera || 
+                                   (colorAnalysis.vehicleType === 'Mobile Speed Camera Van');
               
               return {
                 class: prediction.class,
@@ -109,7 +112,8 @@ export function useObjectDetection(videoRef: React.RefObject<HTMLVideoElement>, 
                 ] as [number, number, number, number],
                 distance,
                 vehicleType: colorAnalysis.vehicleType || (policeConfidence > 0.7 ? 'Police Vehicle' : prediction.class),
-                isNZPolice,
+                isNZPolice: isNZPolice || isSpeedCamera,
+                isSpeedCamera,
               };
             })
         );

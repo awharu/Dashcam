@@ -103,7 +103,7 @@ export function classifyPoliceVehicle(prediction: Prediction, videoElement: HTML
 export async function analyzeVehicleColors(
   video: HTMLVideoElement,
   bbox: [number, number, number, number]
-): Promise<{ hasPoliceColors: boolean; hasLightBar: boolean; vehicleType?: string }> {
+): Promise<{ hasPoliceColors: boolean; hasLightBar: boolean; vehicleType?: string; isSpeedCamera?: boolean }> {
   try {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -166,16 +166,25 @@ export async function analyzeVehicleColors(
     const brightRatio = brightPixelsOnTop / topPixels;
     const hasLightBar = brightRatio > 0.1; // 10% bright pixels on top
 
+    // Check for mobile speed camera van characteristics
+    // These are typically white vans with minimal markings
+    const isSpeedCamera = whiteRatio > 0.6 && height > width * 0.5 && 
+                         (blueRatio < 0.02 || yellowRatio < 0.01);
+
     // Determine likely vehicle type based on proportions
     let vehicleType = undefined;
     const vehicleRatio = width / height;
-    if (vehicleRatio > 1.8 && vehicleRatio < 2.2) {
+    
+    // Mobile speed camera vans are taller/boxier
+    if (isSpeedCamera && vehicleRatio < 1.8) {
+      vehicleType = 'Mobile Speed Camera Van';
+    } else if (vehicleRatio > 1.8 && vehicleRatio < 2.2) {
       vehicleType = whiteRatio > 0.5 ? 'Skoda Superb' : 'Holden Commodore';
     }
 
-    return { hasPoliceColors, hasLightBar, vehicleType };
+    return { hasPoliceColors, hasLightBar, vehicleType, isSpeedCamera };
   } catch (error) {
     console.error('Color analysis failed:', error);
-    return { hasPoliceColors: false, hasLightBar: false };
+    return { hasPoliceColors: false, hasLightBar: false, isSpeedCamera: false };
   }
 }

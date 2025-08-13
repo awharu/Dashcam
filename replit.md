@@ -1,8 +1,8 @@
-# NZ Police Detection System
+# NZ Police & Speed Camera Detection System
 
 ## Overview
 
-This is a real-time police vehicle detection system specifically tuned for New Zealand police vehicles (Skoda Superb and Holden Commodore). The system uses computer vision and machine learning to identify law enforcement vehicles through camera feeds. The application provides live video monitoring, AI-powered object detection using TensorFlow.js and COCO-SSD models, enhanced detection algorithms for NZ police vehicle characteristics, and comprehensive detection tracking with audio alerts and recording capabilities.
+This is a real-time vehicle detection system specifically tuned for New Zealand police vehicles (Skoda Superb and Holden Commodore) and mobile speed camera vans. The system uses computer vision and machine learning to identify law enforcement and speed monitoring vehicles through camera feeds. The application provides live video monitoring, AI-powered object detection using TensorFlow.js and COCO-SSD models, enhanced detection algorithms for NZ police vehicle characteristics and mobile speed camera vans, and comprehensive detection tracking with audio alerts and recording capabilities.
 
 ## User Preferences
 
@@ -33,6 +33,11 @@ Preferred communication style: Simple, everyday language.
   - Color analysis for NZ Police blue/yellow checkered patterns
   - Vehicle type classification based on proportions and characteristics
   - Specific confidence weighting for NZ police vehicle features
+- **Mobile Speed Camera Van Detection**:
+  - Identification of white vans used for speed monitoring
+  - Detection based on vehicle proportions and color characteristics
+  - Distinct orange visual alerts for speed camera vans
+  - Separate classification from police vehicles for accurate warnings
 - **Distance estimation** algorithms based on object bounding box analysis
 - **Audio alert system** using Web Audio API for beep notifications
 - **Real-time processing** with configurable detection intervals and confidence thresholds

@@ -45,19 +45,38 @@ export default function DetectionStatus({ settings }: DetectionStatusProps) {
 
       {/* Current Detection Alert */}
       {latestDetection ? (
-        <div className="bg-gradient-to-r from-red-600 to-red-700 rounded-xl p-6 border border-red-500">
+        <div className={`rounded-xl p-6 border ${
+          (latestDetection as any).isSpeedCamera 
+            ? 'bg-gradient-to-r from-orange-600 to-orange-700 border-orange-500'
+            : 'bg-gradient-to-r from-red-600 to-red-700 border-red-500'
+        }`}>
           <div className="flex items-center space-x-4">
             <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
               <AlertTriangle className="text-white" size={32} />
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-semibold text-white">NZ Police Vehicle Detected</h3>
-              <p className="text-red-100 text-sm" data-testid="text-detection-distance">
+              <h3 className="text-lg font-semibold text-white">
+                {(latestDetection as any).isSpeedCamera 
+                  ? '📸 Mobile Speed Camera Detected' 
+                  : 'NZ Police Vehicle Detected'}
+              </h3>
+              <p className={`text-sm ${
+                (latestDetection as any).isSpeedCamera ? 'text-orange-100' : 'text-red-100'
+              }`} data-testid="text-detection-distance">
                 {latestDetection.distance ? `Estimated Distance: ${Math.round(latestDetection.distance)}m` : 'Distance: Calculating...'}
               </p>
-              <p className="text-red-100 text-sm" data-testid="text-detection-time">
+              <p className={`text-sm ${
+                (latestDetection as any).isSpeedCamera ? 'text-orange-100' : 'text-red-100'
+              }`} data-testid="text-detection-time">
                 Detected: {new Date(latestDetection.timestamp).toLocaleTimeString()}
               </p>
+              {(latestDetection as any).vehicleType && (
+                <p className={`text-sm ${
+                  (latestDetection as any).isSpeedCamera ? 'text-orange-100' : 'text-red-100'
+                }`}>
+                  Type: {(latestDetection as any).vehicleType}
+                </p>
+              )}
             </div>
           </div>
         </div>
