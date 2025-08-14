@@ -7,6 +7,8 @@ import DetectionHistory from "@/components/detection-history";
 import SystemPerformance from "@/components/system-performance";
 import SettingsModal from "@/components/settings-modal";
 import QuickActions from "@/components/quick-actions";
+import InstallButton from "@/components/install-button";
+import MobileControls from "@/components/mobile-controls";
 import { Button } from "@/components/ui/button";
 import { Shield, Settings as SettingsIcon, Circle } from "lucide-react";
 
@@ -36,10 +38,11 @@ export default function Dashboard() {
               <p className="text-sm text-gray-400">Detects Police Vehicles & Mobile Speed Camera Vans</p>
             </div>
           </div>
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-4">
+            <InstallButton />
             <Button
               onClick={toggleRecording}
-              className={`flex items-center space-x-2 px-4 py-2 ${
+              className={`flex items-center space-x-2 px-3 sm:px-4 py-2 ${
                 isRecording ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-600 hover:bg-gray-700'
               } rounded-lg transition-colors`}
               data-testid="button-toggle-recording"
@@ -88,6 +91,9 @@ export default function Dashboard() {
         onClose={() => setShowSettings(false)}
         settings={settings}
       />
+
+      {/* Mobile Controls for Android */}
+      <MobileControls />
     </div>
   );
 }

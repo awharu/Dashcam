@@ -1,0 +1,27 @@
+{
+  "name": "NZ Police & Speed Camera Detector",
+  "short_name": "NZ Detector",
+  "description": "AI-powered dashcam app for detecting NZ police vehicles and speed cameras",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#ef4444",
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable any"
+    }
+  ],
+  "categories": ["navigation", "utilities", "travel"],
+  "prefer_related_applications": false,
+  "related_applications": []
+}
