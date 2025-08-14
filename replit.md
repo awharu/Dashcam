@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a real-time vehicle detection system specifically tuned for New Zealand police vehicles (Skoda Superb and Holden Commodore) and mobile speed camera vans. The system uses computer vision and machine learning to identify law enforcement and speed monitoring vehicles through camera feeds. The application provides live video monitoring, AI-powered object detection using TensorFlow.js and COCO-SSD models, enhanced detection algorithms for NZ police vehicle characteristics and mobile speed camera vans, and comprehensive detection tracking with audio alerts and recording capabilities.
+This is a real-time vehicle detection system specifically tuned for New Zealand police vehicles (Skoda Superb and Holden Commodore) and mobile speed camera vans. The system uses computer vision and machine learning to identify law enforcement and speed monitoring vehicles through camera feeds. The application provides live video monitoring, AI-powered object detection using TensorFlow.js and COCO-SSD models, enhanced detection algorithms for NZ police vehicle characteristics and mobile speed camera vans, and comprehensive detection tracking with audio alerts and recording capabilities. The app is available as both a Progressive Web App (PWA) and a native Android application.
 
 ## User Preferences
 
@@ -87,3 +87,9 @@ Preferred communication style: Simple, everyday language.
 - **WebRTC getUserMedia** - Camera access for video feed
 - **Web Audio API** - Audio alerts and notification sounds
 - **Canvas API** - Image processing and screenshot capture
+
+### Mobile Development
+- **Capacitor** - Native Android app wrapper for building APK files
+- **Progressive Web App (PWA)** - Installable web app with offline support
+- **Service Worker** - Offline caching and background sync
+- **Android SDK** - For building native Android APK files
