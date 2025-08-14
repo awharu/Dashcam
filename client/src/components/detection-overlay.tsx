@@ -13,10 +13,8 @@ interface DetectionOverlayProps {
 }
 
 export default function DetectionOverlay({ detections }: DetectionOverlayProps) {
-  // Filter for NZ police vehicles and high-confidence detections
-  const relevantDetections = detections.filter(d => 
-    d.isNZPolice || d.confidence > 0.6
-  );
+  // Show all detected vehicles but style them differently
+  const relevantDetections = detections;
 
   return (
     <div className="absolute inset-0 pointer-events-none">
@@ -27,13 +25,14 @@ export default function DetectionOverlay({ detections }: DetectionOverlayProps) 
         const isHighConfidence = detection.confidence > 0.8;
         
         // Determine vehicle label
-        const vehicleLabel = detection.vehicleType === 'Mobile Speed Camera Van' ? '⚠️ SPEED CAMERA VAN' :
-                           detection.vehicleType === 'Skoda Superb' ? 'NZ Police - Skoda' :
-                           detection.vehicleType === 'Holden Commodore' ? 'NZ Police - Holden' :
-                           isSpeedCamera ? '⚠️ Mobile Speed Camera' :
+        const vehicleLabel = isSpeedCamera ? '⚠️ SPEED CAMERA VAN' :
+                           isNZPolice && detection.vehicleType === 'Skoda Superb' ? 'NZ Police - Skoda' :
+                           isNZPolice && detection.vehicleType === 'Holden Commodore' ? 'NZ Police - Holden' :
                            isNZPolice ? 'NZ Police Vehicle Detected' :
-                           isHighConfidence ? 'Possible Police Vehicle' :
-                           'Vehicle Detected';
+                           detection.class === 'car' ? 'Car' :
+                           detection.class === 'truck' ? 'Truck/Van' :
+                           detection.class === 'bus' ? 'Bus' :
+                           'Vehicle';
         
         return (
           <div
@@ -43,9 +42,9 @@ export default function DetectionOverlay({ detections }: DetectionOverlayProps) 
                 ? 'border-orange-500 bg-orange-900/40 animate-pulse'
                 : isNZPolice 
                 ? 'border-red-500 bg-red-900/30 animate-pulse' 
-                : isHighConfidence
-                ? 'border-status-alert bg-red-900/20'
-                : 'border-status-warning bg-yellow-900/20'
+                : detection.confidence > 0.5
+                ? 'border-green-500 bg-green-900/10'
+                : 'border-gray-500 bg-gray-900/10'
             }`}
             style={{
               left: `${x}%`,
@@ -58,11 +57,11 @@ export default function DetectionOverlay({ detections }: DetectionOverlayProps) 
             <div className={`text-xs font-bold ${
               isSpeedCamera ? 'text-orange-100' :
               isNZPolice ? 'text-red-100' : 
-              isHighConfidence ? 'text-white' : 'text-yellow-200'
+              'text-gray-200'
             }`}>
               {vehicleLabel}
             </div>
-            {detection.vehicleType && detection.vehicleType !== detection.class && !detection.vehicleType.includes('Speed Camera') && (
+            {detection.vehicleType && detection.vehicleType !== detection.class && !detection.vehicleType.includes('Speed Camera') && (isNZPolice || isSpeedCamera) && (
               <div className="text-xs text-blue-200 font-medium">
                 {detection.vehicleType}
               </div>
@@ -70,7 +69,7 @@ export default function DetectionOverlay({ detections }: DetectionOverlayProps) 
             <div className={`text-xs ${
               isSpeedCamera ? 'text-orange-200' :
               isNZPolice ? 'text-red-200' :
-              isHighConfidence ? 'text-red-200' : 'text-yellow-300'
+              'text-gray-300'
             }`}>
               Confidence: {Math.round(detection.confidence * 100)}%
             </div>
@@ -78,7 +77,7 @@ export default function DetectionOverlay({ detections }: DetectionOverlayProps) 
               <div className={`text-xs ${
                 isSpeedCamera ? 'text-orange-200' :
                 isNZPolice ? 'text-red-200' :
-                isHighConfidence ? 'text-red-200' : 'text-yellow-300'
+                'text-gray-300'
               }`}>
                 Distance: {Math.round(detection.distance)}m
               </div>

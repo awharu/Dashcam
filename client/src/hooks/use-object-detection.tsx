@@ -81,7 +81,7 @@ export function useObjectDetection(videoRef: React.RefObject<HTMLVideoElement>, 
           predictions
             .filter(prediction => 
               ['car', 'truck', 'bus'].includes(prediction.class) && 
-              prediction.score >= (settings?.confidenceThreshold || 0.7) * 0.7 // Lower threshold for initial detection
+              prediction.score >= 0.3 // Much lower threshold to detect all vehicles
             )
             .map(async (prediction) => {
               const [x, y, width, height] = prediction.bbox;
@@ -94,12 +94,13 @@ export function useObjectDetection(videoRef: React.RefObject<HTMLVideoElement>, 
               const colorAnalysis = await analyzeVehicleColors(video, prediction.bbox);
               
               // Determine if this is likely a NZ police vehicle or speed camera van
-              const isNZPolice = (policeConfidence > (settings?.confidenceThreshold || 0.7) && colorAnalysis.hasPoliceColors) ||
-                                (policeConfidence > 0.85) || // Very high confidence
-                                (colorAnalysis.hasLightBar && policeConfidence > 0.6);
+              // Require much stronger evidence to reduce false positives
+              const isNZPolice = (policeConfidence > 0.9 && colorAnalysis.hasPoliceColors && colorAnalysis.hasLightBar) ||
+                                (colorAnalysis.vehicleType === 'Skoda Superb' && colorAnalysis.hasPoliceColors && policeConfidence > 0.8) ||
+                                (colorAnalysis.vehicleType === 'Holden Commodore' && colorAnalysis.hasPoliceColors && policeConfidence > 0.8);
               
-              const isSpeedCamera = colorAnalysis.isSpeedCamera || 
-                                   (colorAnalysis.vehicleType === 'Mobile Speed Camera Van');
+              const isSpeedCamera = (colorAnalysis.isSpeedCamera && policeConfidence > 0.7) || 
+                                   (colorAnalysis.vehicleType === 'Mobile Speed Camera Van' && colorAnalysis.isSpeedCamera);
               
               return {
                 class: prediction.class,
