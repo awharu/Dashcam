@@ -32,6 +32,11 @@ export const settings = pgTable("settings", {
   autoRecording: boolean("auto_recording").default(false),
   distanceAlerts: boolean("distance_alerts").default(true),
   recordingQuality: text("recording_quality").default("720p"),
+  nightVisionMode: text("night_vision_mode").default('auto'),
+  nightVisionBrightness: real("night_vision_brightness").default(0),
+  nightVisionContrast: real("night_vision_contrast").default(1),
+  nightVisionGamma: real("night_vision_gamma").default(1),
+  nightVisionEdgeEnhancement: boolean("night_vision_edge_enhancement").default(false),
 });
 
 export const insertDetectionSchema = createInsertSchema(detections).omit({

@@ -2,7 +2,15 @@
 
 ## Overview
 
-This is a real-time vehicle detection system specifically tuned for New Zealand police vehicles (Skoda Superb and Holden Commodore) and mobile speed camera vans. The system uses computer vision and machine learning to identify law enforcement and speed monitoring vehicles through camera feeds. The application provides live video monitoring, AI-powered object detection using TensorFlow.js and COCO-SSD models, enhanced detection algorithms for NZ police vehicle characteristics and mobile speed camera vans, and comprehensive detection tracking with audio alerts and recording capabilities. The app is available as both a Progressive Web App (PWA) and a native Android application.
+This is a real-time vehicle detection system specifically tuned for New Zealand police vehicles (Skoda Superb and Holden Commodore) and mobile speed camera vans. The system uses computer vision and machine learning to identify law enforcement and speed monitoring vehicles through camera feeds. 
+
+Key features include:
+- Live video monitoring with real-time AI-powered object detection
+- Night vision and low-light enhancement for 24/7 detection capability
+- Specialized algorithms for NZ police vehicle characteristics and mobile speed camera vans
+- Comprehensive detection tracking with audio alerts and recording capabilities
+- Progressive Web App (PWA) and native Android application support
+- Auto-adjusting image enhancement based on ambient light conditions
 
 ## User Preferences
 
@@ -38,6 +46,13 @@ Preferred communication style: Simple, everyday language.
   - Detection based on vehicle proportions and color characteristics
   - Distinct orange visual alerts for speed camera vans
   - Separate classification from police vehicles for accurate warnings
+- **Night Vision & Low-Light Detection**:
+  - Automatic low-light detection based on ambient brightness analysis
+  - Multiple modes: Auto, Night Vision (green tint), Enhanced, and Day
+  - Real-time image processing with brightness, contrast, and gamma correction
+  - Edge enhancement using Sobel filters for better object detection in darkness
+  - Adaptive histogram equalization for improved contrast in low-light conditions
+  - Auto-adjusting settings based on scene analysis
 - **Distance estimation** algorithms based on object bounding box analysis
 - **Audio alert system** using Web Audio API for beep notifications
 - **Real-time processing** with configurable detection intervals and confidence thresholds
